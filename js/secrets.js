@@ -137,7 +137,7 @@ const shelf=find('.products'), controls=find('.product-controls')
 const items=[
  [['artbook','The Art of Veta the Fluff']],
  [['vetaspecial','Veta'],['elwiraspecial','Elwira']],
- ['Frog','Fox','Celest','Bunny','Bird','Snail'].map((name,i)=>['plushies',name,i])
+ ['Frog','Fox','Celest','Bunny','Bird','Snail'].map((name,i)=>['plushies',name,i]), []
 ]
 let current=0
 const zoom=document.createElement('dialog')
@@ -174,14 +174,17 @@ cinema.innerHTML='<div><a href="https://youtu.be/h6udEt5Uu2k" target="_blank" re
 document.body.append(cinema)
 const soundtrack=find('#music')
 let resumeMusic=false
-watch.onclick=()=>{
+watch.onclick=()=>playTrailer('h6udEt5Uu2k','Upcoming Veta the Fluff plushies')
+function playTrailer(id,title){
+ cinema.setAttribute('aria-label',title)
+ cinema.querySelector('a').href='https://youtu.be/'+id
  resumeMusic=!soundtrack.paused
  soundtrack.pause()
  const player=document.createElement('iframe')
- player.title='Upcoming Veta the Fluff plushies'
+ player.title=title
  player.allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
  player.referrerPolicy='strict-origin-when-cross-origin'
- player.src='https://www.youtube-nocookie.com/embed/h6udEt5Uu2k?autoplay=1&playsinline=1'
+ player.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1'
  cinema.append(player)
  cinema.showModal()
 }
@@ -191,12 +194,44 @@ cinema.onclose=()=>{
  cinema.querySelector('iframe')?.remove()
  if(resumeMusic && find('#music-key').getAttribute('aria-pressed')==='true')soundtrack.play().catch(()=>{})
 }
+function enchantDoor(portal){
+ const art=document.createElement('div')
+ art.className='portal-art'
+ portal.prepend(art)
+ art.append(portal.querySelector('img'))
+ art.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 612 604"><path pathLength="100" d="M296 366 C385 339 448 284 410 210 C376 144 283 159 257 224 C232 292 306 337 351 296 C391 251 339 194 310 234 Q297 254 323 263"/></svg>')
+ for(let i=0;i<48;i++){
+   const star=document.createElement('i')
+   star.setAttribute('aria-hidden','true')
+   star.textContent=i%4?'·':'✦'
+   star.style.cssText='--angle:'+i*137.5+'deg;--radius:'+(45+i%7*5)+'%;--size:'+(i%4?16+i%9:12+i%11)+'px;--period:'+(4+i%6*.55)+'s;animation-delay:-'+i*1.713+'s'
+   art.append(star)
+ }
+ portal.onclick=()=>{
+   playTrailer('M4hqcxjnE64','Upcoming Merch')
+   if(!quiet.matches){
+     const flare=document.createElement('div')
+     flare.className='portal-flare'
+     cinema.append(flare)
+     flare.animate([{opacity:.95,scale:.4},{opacity:.8,scale:1.2,offset:.35},{opacity:0,scale:2}],650).onfinish=()=>flare.remove()
+   }
+ }
+}
 function renderProducts(n){
  current=(n+items.length)%items.length
  shelf.replaceChildren()
  shelf.dataset.page=current
  watch.hidden=current!==2
- controls.querySelector('span').textContent=(current+1)+' / 3  ·  '+['Artbook','Veta & Elwira','More plushies'][current]
+ controls.querySelector('span').textContent=(current+1)+' / '+items.length+'  ·  '+['Artbook','Veta & Elwira','More plushies','Upcoming Merch'][current]
+ if(current===3){
+   const portal=document.createElement('button')
+   portal.type='button'
+   portal.className='merch-door'
+   portal.setAttribute('aria-label','Watch the Upcoming Merch video')
+   portal.innerHTML='<img src="images/merch-portal.png" alt=""><span>▶ &nbsp; Watch the preview</span>'
+   enchantDoor(portal)
+   shelf.append(portal)
+ }
  for(const [file,name,tile] of items[current]){
    const card=document.createElement(tile===undefined?'button':'div')
    if(tile===undefined)card.type='button'
