@@ -29,7 +29,7 @@ function crossRift(){
   return s
  })
  const tau=Math.PI*2,rand=Math.random
- const motes=Array.from({length:w<600?290:560},(_,i)=>({
+ const motes=Array.from({length:w<600?175:560},(_,i)=>({
   a:rand()*tau,r:rand(),phase:rand()*tau,delay:rand()*.45,
   life:1.55+rand()*1.7,size:i%9===0?24+rand()*28:3+rand()*12,s:sprites[i%4]
  }))
@@ -40,7 +40,10 @@ function crossRift(){
  for(const el of gate.querySelectorAll('small,.rift-title,#step span'))
   el.animate([{opacity:1},{opacity:0}],{duration:480,fill:'forwards'})
  return new Promise(resolve=>{
+  let previous=-Infinity
   function frame(now){
+   if(w<600 && now-previous<30){requestAnimationFrame(frame);return}
+   previous=now
    const t=(now-start)/1000
    const rise=clamp(t/.68),burst=clamp((t-.53)/1.45)
    const open=burst*burst*(3-2*burst)
@@ -106,6 +109,7 @@ if(!gate.hidden){
 const heart=find('#awaken'),seal=find('#sealed'),cast=find('#characters')
 heart.onclick=()=>{
  const open=seal.classList.toggle('free')
+ if(open)document.dispatchEvent(new CustomEvent('fura-effect',{detail:'pop'}))
  seal.querySelectorAll('img').forEach(el=>el.hidden=!el.hidden)
  heart.setAttribute('aria-expanded',String(open))
  heart.setAttribute('aria-label',open?'Return to the Thorn Heart':'Reveal the Big Eagle')
@@ -228,7 +232,7 @@ function renderProducts(n){
    portal.type='button'
    portal.className='merch-door'
    portal.setAttribute('aria-label','Watch the Upcoming Merch video')
-   portal.innerHTML='<img src="images/merch-portal.png" alt=""><span>▶ &nbsp; Watch the preview</span>'
+   portal.innerHTML='<img src="images/display/merch-portal.webp" alt=""><span>▶ &nbsp; Watch the preview</span>'
    enchantDoor(portal)
    shelf.append(portal)
  }
@@ -242,14 +246,14 @@ function renderProducts(n){
      card.style.animationDelay=(-tile*.42)+'s'
    }
    const picture=document.createElement('span')
-   picture.className='product-image '+(current===0?'square':'wide')
+   picture.className='product-image '+(current===0?'artbook':'wide')
    if(tile===undefined){
      const img=new Image()
-     img.src='images/'+file+'.png'
+     img.src='images/display/'+file+'-preview.webp'
      img.alt=name
      picture.append(img)
    }else{
-     picture.style.backgroundImage='url(images/plushies.png)'
+     picture.style.backgroundImage='url(images/display/plushies.webp)'
      picture.style.backgroundPosition=(tile%3*50)+'% '+Math.floor(tile/3)*100+'%'
    }
    card.append(picture)
@@ -258,6 +262,7 @@ function renderProducts(n){
    if(tile!==undefined)continue
    card.onclick=()=>{
      zoom.querySelector('.detail').replaceChildren(picture.cloneNode(true))
+     zoom.querySelector('.detail img').src='images/display/'+file+'.webp'
      zoom.setAttribute('aria-label',name)
      zoom.showModal()
      glitter(zoom)
@@ -280,6 +285,7 @@ peak.onclick=()=>{
  glitter(secret)
  peak.setAttribute('aria-expanded','true')
  peak.inert=true
+ document.dispatchEvent(new CustomEvent('fura-effect',{detail:'mountain'}))
  mountain.classList.add('open')
  secret.hidden=false
  close.focus({preventScroll:true})
@@ -408,3 +414,6 @@ close.onclick=()=>{
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(area)
  reduced.addEventListener('change',run)
 })()
+
+
+

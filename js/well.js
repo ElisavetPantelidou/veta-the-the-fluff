@@ -71,7 +71,7 @@ form.hidden=true
   group.className='orbit'
   group.setAttribute('aria-hidden','true')
   const star=new Image()
-  star.src='images/orbit-star.png'
+  star.src='images/display/orbit-star.webp'
   star.alt=''
   const dust=Array.from({length:18},(_,j)=>{
    const dot=document.createElement('b')

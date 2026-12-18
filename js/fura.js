@@ -245,7 +245,7 @@ function addFairyDust(host,bed){
  const dust=document.createElement('div')
  dust.className='fairy-dust'
  dust.setAttribute('aria-hidden','true')
- const count=bed?84:Math.min(260,Math.max(108,Math.round(innerWidth/5)))
+ const count=innerWidth<600?(bed?48:72):bed?84:Math.min(260,Math.max(108,Math.round(innerWidth/5)))
  for(let i=0;i<count;i++){
   const star=document.createElement('i')
   const rand=Math.random
@@ -319,7 +319,7 @@ addFairyDust(document.getElementById('contact'),false)
  }
  function draw(now){
    frame=0
-   if(!visible || !butterfly.naturalWidth || !w)return
+   if(home.inert || !visible || !butterfly.naturalWidth || !w)return
    if(!quiet.matches && now-last<30){run();return}
    last=now
    const t=quiet.matches?0:now/1000
@@ -367,7 +367,8 @@ addFairyDust(document.getElementById('contact'),false)
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(home)
  quiet.addEventListener('change',()=>{until=0;run()})
  butterfly.onload=run
- butterfly.src='images/butterfly.png'
+ new MutationObserver(run).observe(home,{attributes:true,attributeFilter:['inert']})
+ butterfly.src='images/display/butterfly.webp'
 })()
 
 ;(()=>{
@@ -384,3 +385,13 @@ addFairyDust(document.getElementById('contact'),false)
    frame.append(wish)
  }
 })()
+
+
+;(()=>{
+ const scenes=new IntersectionObserver(entries=>{
+   for(const entry of entries)
+     entry.target.classList.toggle('scene-away',!entry.isIntersecting)
+ },{rootMargin:'100px 0px'})
+ document.querySelectorAll('header,main>section,footer').forEach(el=>scenes.observe(el))
+})()
+

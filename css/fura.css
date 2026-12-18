@@ -160,7 +160,7 @@ dialog .pages button{flex-shrink:0}
 .day .gold{background:#48245f;color:#fff5de;box-shadow:0 4px 16px #38163945}.day .gold:hover,.day .gold:focus-visible{background:#602e78;color:#fff5de;box-shadow:0 5px 20px #38163960}
 
 #gallery{isolation:isolate;position:relative;overflow:clip;padding-inline:9%}
-.crystal-strand{position:absolute;z-index:-1;pointer-events:none;top:0;height:min(83%,47vw);aspect-ratio:768/1129;background:url(../images/crystals.png) center/contain no-repeat;transform-origin:50% 0;left:max(4.5%,calc(25% - 270px));translate:-50% 0;--period:7s;--phase:-1s;animation:sway var(--period) ease-in-out var(--phase) infinite}
+.crystal-strand{position:absolute;z-index:-1;pointer-events:none;top:0;height:min(83%,47vw);aspect-ratio:768/1129;background:url(../images/display/crystals.webp) center/contain no-repeat;transform-origin:50% 0;left:max(4.5%,calc(25% - 270px));translate:-50% 0;--period:7s;--phase:-1s;animation:sway var(--period) ease-in-out var(--phase) infinite}
 .crystal-strand.right{left:auto;right:max(4.5%,calc(25% - 270px));translate:50% 0;scale:-1 1;--period:8.2s;--phase:-5s;height:min(77%,44vw)}
 .crystal-strand i{position:absolute;translate:-50% -50%;width:24%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff5bfaa 5%,#ffd1a14a 24%,#d697ff18 48%,transparent 71%);animation:glint var(--period) ease-in-out calc(var(--phase) + var(--lag)) infinite}
 .crystal-strand i:nth-child(even){background:radial-gradient(circle,#fff,#bfffffc9 6%,#80dfff52 25%,transparent 70%)}
@@ -172,7 +172,7 @@ dialog .pages button{flex-shrink:0}
 @media(max-width:800px){#gallery{padding-inline:7%}.crystal-strand,.crystal-strand.right{height:36vw}.crystal-strand{left:3.6%}.crystal-strand.right{right:3.6%}}
 
 footer#footer{padding-top:18px}
-.nap{position:relative;width:min(410px,94vw);aspect-ratio:2752/1536;left:50%;transform:translateX(-50%);margin:0 0 18px;background:url(../images/frost-bed.png) center/contain no-repeat;filter:drop-shadow(0 3px 20px #7fcbff38)}
+.nap{position:relative;width:min(410px,94vw);aspect-ratio:2752/1536;left:50%;transform:translateX(-50%);margin:0 0 18px;background:url(../images/display/frost-bed.webp) center/contain no-repeat;filter:drop-shadow(0 3px 20px #7fcbff38)}
 .nap img{position:absolute;width:52%;left:24%;bottom:27%;transform-origin:50% 77%;animation:slumber 4.8s ease-in-out infinite;filter:drop-shadow(0 5px 5px #3475a569)}
 .nap:after{content:"";position:absolute;inset:0;background:inherit;clip-path:polygon(17% 49%,27% 50%,30% 55%,35% 54%,38% 56%,41% 60%,44% 58%,48% 59%,52% 61%,54% 58%,57% 59%,60% 54%,64% 57%,68% 50%,72% 54%,78% 47%,87% 49%,87% 100%,17% 100%)}
 @keyframes slumber{0%,90%,100%{transform:scaleX(-1) scaleY(.96)}40%{transform:scaleX(-1.018) scaleY(1.015)}}
@@ -484,4 +484,11 @@ footer#footer{display:grid;grid-template-columns:1fr min(42vw,560px) 1fr;justify
 @keyframes youtubeGlow{
  0%,100%{transform:scale(1);box-shadow:0 0 12px #ffbd7399}
  50%{transform:scale(1.07);box-shadow:0 0 12px #ffe4a8,0 0 26px #ffb347bb,0 0 40px #ff98b66b}
+}
+
+/* Keep the current animation phase while a scene is out of sight. */
+:is(.scene-away, .scene-away *, #home[inert], #home[inert] *, main[inert] *, footer[inert] *),
+:is(.scene-away, .scene-away *, #home[inert] *, main[inert] *, footer[inert] *)::before,
+:is(.scene-away, .scene-away *, #home[inert] *, main[inert] *, footer[inert] *)::after {
+  animation-play-state:paused!important;
 }

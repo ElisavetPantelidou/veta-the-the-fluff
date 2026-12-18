@@ -60,6 +60,68 @@
    note.start(t)
    note.stop(t+.75)
  })
+ // Share the music controls and the existing audio context.
+
+ function effect(kind){
+   if(!active || !bus)return
+   const c=context, now=c.currentTime
+   if(c.state==='suspended')c.resume()
+   function play(source,delay,attack,length,volume){
+     const t=now+delay, env=c.createGain()
+     env.gain.setValueAtTime(0,t)
+     env.gain.linearRampToValueAtTime(volume,t+attack)
+     env.gain.exponentialRampToValueAtTime(.00001,t+length)
+     source.connect(env).connect(bus)
+     return t
+   }
+   function tone(hz,end,delay,length,volume){
+     const osc=c.createOscillator(),t=play(osc,delay,.005,length,volume)
+     osc.frequency.setValueAtTime(hz,t)
+     osc.frequency.exponentialRampToValueAtTime(end,t+length*.35)
+     osc.start(t);osc.stop(t+length)
+   }
+   if(kind==='spark'){
+     const root=[784,988,1175][Math.floor(Math.random()*3)]
+     ;[1,1.5,2,3].forEach((ratio,i)=>tone(root*ratio,root*ratio*1.012,i*.045,.52,.039/(i+1)))
+   }else if(kind==='pop'){
+     tone(310,1280,0,.175,.15)
+     tone(660,1320,.048,.29,.052)
+     tone(1568,1568,.105,.52,.027)
+   }else if(kind==='mountain'){
+     // Two soft bubble pops, then a bell as the treasures appear.
+     tone(320,523.25,.12,.25,.058)
+     tone(410,659.25,.29,.26,.05)
+     tone(784,784,.5,.75,.036)
+     tone(1046.5,1046.5,.66,1.08,.031)
+   }
+ }
+ document.addEventListener('fura-effect',e=>effect(e.detail))
+ document.addEventListener('click',event=>{
+   if(!muted && !event.target.closest('#music-key,#windbell,#contact .sound')) setSound(true)
+ },{once:true,capture:true})
+ document.addEventListener('click',e=>{
+   if(!e.isTrusted || !e.detail)return
+   if(!e.target.closest('#music-key,#windbell,#contact .sound'))effect('spark')
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   const layer=document.createElement('span')
+   layer.className='magic-burst'
+   layer.setAttribute('aria-hidden','true')
+   layer.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;left:'+e.clientX+'px;top:'+e.clientY+'px;width:0;height:0'
+   const host=document.querySelector('dialog[open]')||document.body
+   host.append(layer)
+   const phase=Math.random()*6
+   for(let i=0;i<16;i++){
+     const star=document.createElement('span'),size=i%2?4:11+Math.random()*10
+     const color=['#fff1b1','#fff','#91ffff','#ffc3fa'][i%4]
+     star.style.cssText='position:absolute;left:-'+size/2+'px;top:-'+size/2+'px;width:'+size+'px;height:'+size+'px;background:'+color+';box-shadow:0 0 9px '+color+';border-radius:50%'
+     if(!(i%2))star.style.clipPath='polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)'
+     layer.append(star)
+     const a=phase+i*Math.PI/8,r=23+Math.random()*49,x=Math.cos(a)*r,y=Math.sin(a)*r
+     star.animate([{transform:'scale(.25)'},{transform:'translate('+x*.67+'px,'+y*.67+'px) rotate(60deg)',opacity:1,offset:.32},{transform:'translate('+x+'px,'+(y-18)+'px) rotate(150deg) scale(0)',opacity:0}],{duration:480+Math.random()*330,easing:'ease-out',fill:'both'})
+   }
+   setTimeout(()=>layer.remove(),850)
+ },true)
+
  function setSound(on){
    display(on)
    if(!on){
@@ -83,10 +145,10 @@
      setSound(!muted)
    })
  }
- document.addEventListener('click',event=>{
-   if(!muted && !event.target.closest('#music-key,#windbell,#contact .sound')) setSound(true)
- },{once:true,capture:true})
  bell.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse') chime()})
  voice.addEventListener('play',()=>music.volume=.08)
  voice.addEventListener('pause',()=>music.volume=.29)
 })()
+
+
+

@@ -43,7 +43,7 @@
  function spawn(){
    const img=new Image()
    img.alt=''
-   img.src='images/orbit-star.png'
+   img.src='images/display/orbit-star.webp'
    img.className='falling-star'
    const lane=.1+.8*Math.random()
    img.style.left=lane*100+'%'
@@ -147,7 +147,8 @@
  document.getElementById('play').prepend(sea)
  for(let i=0;i<8;i++){
    const fish=new Image()
-   fish.src='images/skyfish.png'
+   fish.loading='lazy'
+   fish.src='images/display/skyfish.webp'
    fish.alt=''
    fish.className='skyfish'
    fish.style.setProperty('--delay',-i*3.7+'s')
