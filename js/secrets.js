@@ -9,7 +9,7 @@ function crossRift(){
  document.body.append(canvas)
  const ctx=canvas.getContext('2d')
  if(!ctx){canvas.remove();return Promise.resolve()}
- const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio,1.5)
+ const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio,lightFX?1:1.5)
  canvas.width=w*dpr;canvas.height=h*dpr
  const box=step.querySelector('img').getBoundingClientRect()
  const x=box.left+box.width/2,y=box.top+box.height/2
@@ -29,7 +29,7 @@ function crossRift(){
   return s
  })
  const tau=Math.PI*2,rand=Math.random
- const motes=Array.from({length:w<600?175:560},(_,i)=>({
+ const motes=Array.from({length:lightFX?90:560},(_,i)=>({
   a:rand()*tau,r:rand(),phase:rand()*tau,delay:rand()*.45,
   life:1.55+rand()*1.7,size:i%9===0?24+rand()*28:3+rand()*12,s:sprites[i%4]
  }))
@@ -42,9 +42,9 @@ function crossRift(){
  return new Promise(resolve=>{
   let previous=-Infinity
   function frame(now){
-   if(w<600 && now-previous<30){requestAnimationFrame(frame);return}
+   if(lightFX && now-previous<30){requestAnimationFrame(frame);return}
    previous=now
-   const t=(now-start)/1000
+   const t=(now-start)/(lightFX?570:1000)
    const rise=clamp(t/.68),burst=clamp((t-.53)/1.45)
    const open=burst*burst*(3-2*burst)
    const radius=open*edge*1.35
@@ -117,7 +117,7 @@ heart.onclick=()=>{
  if(quiet.matches)return
  heart.animate([{opacity:0,filter:'brightness(3)'},{opacity:1,filter:'brightness(1)'}],1000)
  if(!open)return
- for(let i=0;i<32;i++){
+ for(let i=0;i<(lightFX?16:32);i++){
   const feather=new Image()
   feather.src='images/plume.webp'
   feather.className='plume'
@@ -155,7 +155,7 @@ function glitter(parent){
  layer.className='product-glitter'
  layer.setAttribute('aria-hidden','true')
  parent.append(layer)
- for(let i=0;i<42;i++){
+ for(let i=0;i<(lightFX?18:42);i++){
    const star=document.createElement('i')
    star.textContent=i%3?'✦':'·'
    star.style.cssText='left:'+Math.random()*100+'%;font-size:'+(10+Math.random()*19)+'px'
@@ -311,6 +311,7 @@ close.onclick=()=>{
  const {sin,cos,random,PI}=Math
  const stars=Array.from({length:460},()=>[random(),random(),random(),random()*6.28])
  let w,h,visible=false,frame=0,last=0,energy=0,burst=-10
+ const soft=document.createElement('canvas'), diffuse=soft.getContext('2d')
  const haze=document.createElement('canvas'), fog=haze.getContext('2d')
  function draw(t){
    ctx.clearRect(0,0,w,h)
@@ -364,10 +365,18 @@ close.onclick=()=>{
    }
    ctx.save()
    ctx.globalAlpha=1
-   ctx.filter='blur(26px)'
-   ctx.drawImage(haze,-32,-32,w+64,h+64)
+   if(lightFX){
+     // Blur at quarter size before compositing the aurora.
+     diffuse.clearRect(0,0,soft.width,soft.height)
+     diffuse.filter='blur(6px)'
+     diffuse.drawImage(haze,0,0)
+     ctx.drawImage(soft,-32,-32,w+64,h+64)
+   }else{
+     ctx.filter='blur(26px)'
+     ctx.drawImage(haze,-32,-32,w+64,h+64)
+   }
    ctx.restore()
-   for(let i=0;i<Math.min(460,w*.48);i++){
+   for(let i=0;i<Math.min(lightFX?86:460,w*.48);i++){
      const [a,b,r,s]=stars[i]
      const drift=(b+t*(.014+.028*r))%1
      let x=w*a+sin(t*.66+s)*16,y=h*(1-drift)
@@ -393,7 +402,7 @@ close.onclick=()=>{
  function tick(now){
    frame=0
    if(!visible)return
-   if(now-last>32 || reduced.matches){
+   if((now>=scrollingUntil && now-last>(lightFX?49:32)) || reduced.matches){
      last=now
      energy+=((button.matches(':hover,:focus-visible')?1:0)-energy)*.08
      draw(reduced.matches?0:now/1000)
@@ -404,8 +413,9 @@ close.onclick=()=>{
  button.addEventListener('click',()=>burst=performance.now()/1000)
  new ResizeObserver(()=>{
    w=area.clientWidth;h=area.clientHeight
-   const ratio=Math.min(devicePixelRatio,1.5)
+   const ratio=Math.min(devicePixelRatio,lightFX?1:1.5)
    haze.width=Math.ceil((w+64)/4);haze.height=Math.ceil((h+64)/4)
+   if(lightFX){soft.width=haze.width;soft.height=haze.height}
    fog.setTransform(.25,0,0,.25,8,8)
    sky.width=w*ratio;sky.height=h*ratio
    ctx.setTransform(ratio,0,0,ratio,0,0)

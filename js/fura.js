@@ -1,4 +1,16 @@
 const $=q=>document.querySelector(q), src=i=>'images/fura'+i+'.webp'
+const lightFX=matchMedia('(max-width: 800px), (pointer: coarse)').matches
+let scrollingUntil=0
+if(lightFX){
+ window.addEventListener('scroll',()=>{scrollingUntil=performance.now()+120},{passive:true})
+ const preload=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+     entry.target.classList.remove('awaiting-view')
+     preload.unobserve(entry.target)
+   }
+ },{rootMargin:'1250px 0px'})
+ document.querySelectorAll('.awaiting-view').forEach(el=>preload.observe(el))
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 function theme(day){
  document.body.classList.toggle('day',day)
@@ -9,7 +21,7 @@ theme(localStorage.fura==='day')
 $('#theme').onclick=()=>{const day=!document.body.classList.contains('day');theme(day);localStorage.fura=day?'day':'night'}
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#links').classList.toggle('open'))
 $('#links').onclick=()=>{$('#links').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)}
-for(let i=0;i<60;i++){
+for(let i=0;i<(lightFX?18:60);i++){
  const dot=document.createElement('i')
  dot.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+ (1+Math.random()*3)+'px;aspect-ratio:1;animation-delay:-'+Math.random()*10+'s'
  $('.lights').append(dot)
@@ -214,7 +226,7 @@ document.querySelectorAll('#cast-controls button').forEach((button,index)=>{
 })
 
 const guardian=$('.book-spirit')
-for(let i=0;i<26;i++){
+for(let i=0;i<(lightFX?12:26);i++){
  const spark=document.createElement('i')
  const angle=i*2.4
  const radius=.32+.16*Math.random()
@@ -245,7 +257,7 @@ function addFairyDust(host,bed){
  const dust=document.createElement('div')
  dust.className='fairy-dust'
  dust.setAttribute('aria-hidden','true')
- const count=innerWidth<600?(bed?48:72):bed?84:Math.min(260,Math.max(108,Math.round(innerWidth/5)))
+ const count=lightFX?(bed?22:30):bed?84:Math.min(260,Math.max(108,Math.round(innerWidth/5)))
  for(let i=0;i<count;i++){
   const star=document.createElement('i')
   const rand=Math.random
@@ -299,6 +311,7 @@ addFairyDust(document.getElementById('contact'),false)
  home.querySelector('.lights').after(canvas)
  const {sin,cos,random}=Math
  const flock=[[.13,.23,36],[.48,.35,46],[.55,.69,28],[.88,.74,48],[.92,.34,29],[.63,.19,24],[.39,.83,26]]
+ if(lightFX)flock.length=4
  const dust=[]
  let w,h,visible=false,frame=0,last=0,px,py,until=0
  function fly(x,y,size,phase,alpha,t){
@@ -320,7 +333,7 @@ addFairyDust(document.getElementById('contact'),false)
  function draw(now){
    frame=0
    if(home.inert || !visible || !butterfly.naturalWidth || !w)return
-   if(!quiet.matches && now-last<30){run();return}
+   if(!quiet.matches && (now<scrollingUntil || now-last<(lightFX?45:30))){run();return}
    last=now
    const t=quiet.matches?0:now/1000
    c.clearRect(0,0,w,h)
@@ -359,7 +372,7 @@ addFairyDust(document.getElementById('contact'),false)
  home.addEventListener('pointerleave',()=>until=0)
  new ResizeObserver(()=>{
    w=home.clientWidth;h=home.clientHeight
-   const scale=Math.min(devicePixelRatio,1.5)
+   const scale=Math.min(devicePixelRatio,lightFX?1:1.5)
    canvas.width=w*scale;canvas.height=h*scale
    c.setTransform(scale,0,0,scale,0,0)
    run()
@@ -375,8 +388,8 @@ addFairyDust(document.getElementById('contact'),false)
  const frame=document.querySelector('.wool-frame')
  const outline=frame.querySelector('.wool path:nth-child(2)')
  const length=outline.getTotalLength()
- for(let i=0;i<36;i++){
-   const point=outline.getPointAtLength(length*i/36)
+ for(let i=0;i<(lightFX?16:36);i++){
+   const point=outline.getPointAtLength(length*i/(lightFX?16:36))
    const wish=document.createElement('i')
    wish.className='wish'+(i%3===0?' heart':'')
    wish.setAttribute('aria-hidden','true')
@@ -394,4 +407,5 @@ addFairyDust(document.getElementById('contact'),false)
  },{rootMargin:'100px 0px'})
  document.querySelectorAll('header,main>section,footer').forEach(el=>scenes.observe(el))
 })()
+
 

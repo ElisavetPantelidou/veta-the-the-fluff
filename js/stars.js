@@ -154,7 +154,7 @@
    fish.style.setProperty('--delay',-i*3.7+'s')
    sea.append(fish)
  }
- for(let i=0;i<46;i++){
+ for(let i=0;i<(lightFX?18:46);i++){
    const bubble=document.createElement('i')
    bubble.style.cssText='left:'+Math.random()*100+'%;width:'+(3+Math.random()**3*16)+'px;animation-duration:'+(9+Math.random()*11)+'s;animation-delay:-'+Math.random()*20+'s'
    sea.append(bubble)
