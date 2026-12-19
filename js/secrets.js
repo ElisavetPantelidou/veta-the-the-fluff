@@ -178,7 +178,7 @@ cinema.innerHTML='<div><a href="https://youtu.be/Nny17weJsj8" target="_blank" re
 document.body.append(cinema)
 const soundtrack=find('#music')
 let resumeMusic=false
-watch.onclick=()=>playTrailer('h6udEt5Uu2k','Upcoming Veta the Fluff plushies')
+watch.onclick=()=>playTrailer('Nny17weJsj8','Upcoming Veta the Fluff plushies')
 function playTrailer(id,title){
  cinema.setAttribute('aria-label',title)
  cinema.querySelector('a').href='https://youtu.be/'+id
@@ -212,7 +212,7 @@ function enchantDoor(portal){
    art.append(star)
  }
  portal.onclick=()=>{
-   playTrailer('M4hqcxjnE64','Upcoming Merch')
+   playTrailer('BdgsKo0TsqU','Upcoming Merch')
    if(!quiet.matches){
      const flare=document.createElement('div')
      flare.className='portal-flare'
