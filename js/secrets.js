@@ -174,7 +174,7 @@ controls.after(watch)
 const cinema=document.createElement('dialog')
 cinema.id='plush-cinema'
 cinema.setAttribute('aria-label','Upcoming plushies video')
-cinema.innerHTML='<div><a href="https://youtu.be/h6udEt5Uu2k" target="_blank" rel="noopener">Watch on YouTube ↗</a><button type="button" aria-label="Close video">×</button></div>'
+cinema.innerHTML='<div><a href="https://youtu.be/Nny17weJsj8" target="_blank" rel="noopener">Watch on YouTube ↗</a><button type="button" aria-label="Close video">×</button></div>'
 document.body.append(cinema)
 const soundtrack=find('#music')
 let resumeMusic=false
